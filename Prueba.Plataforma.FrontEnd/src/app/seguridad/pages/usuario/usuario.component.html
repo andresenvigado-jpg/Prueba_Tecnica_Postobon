@@ -1,0 +1,114 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Gestión de Usuarios</h2>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="nuevo()">+ Nuevo Usuario</button>
+    </div>
+  </div>
+
+  <div class="alert alert-success" *ngIf="mensaje">{{ mensaje }}</div>
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <!-- Formulario -->
+  <div class="form-card" *ngIf="mostrarFormulario">
+    <h3>{{ modoEdicion ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Usuario Login</label>
+          <input type="text" formControlName="usuarioLogin" placeholder="Login del usuario">
+          <span class="error-msg"
+            *ngIf="form.get('usuarioLogin')?.invalid && form.get('usuarioLogin')?.touched">
+            El login es requerido
+          </span>
+        </div>
+
+        <div class="form-group" *ngIf="!modoEdicion">
+          <label>Contraseña</label>
+          <input type="password" formControlName="pass" placeholder="Contraseña">
+          <span class="error-msg"
+            *ngIf="form.get('pass')?.invalid && form.get('pass')?.touched">
+            La contraseña es requerida
+          </span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Documento</label>
+          <input type="text" formControlName="documento" placeholder="Número de documento">
+          <span class="error-msg"
+            *ngIf="form.get('documento')?.invalid && form.get('documento')?.touched">
+            El documento es requerido
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Correo</label>
+          <input type="email" formControlName="correo" placeholder="Correo electrónico">
+          <span class="error-msg"
+            *ngIf="form.get('correo')?.invalid && form.get('correo')?.touched">
+            Ingresa un correo válido
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="cargando">
+          {{ cargando ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-container">
+    <div *ngIf="cargando && !mostrarFormulario" class="loading">Cargando...</div>
+
+    <table *ngIf="!cargando">
+      <thead>
+        <tr>
+          <th>Login</th>
+          <th>Documento</th>
+          <th>Correo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of usuarios">
+          <td>{{ u.usuarioLogin }}</td>
+          <td>{{ u.documento }}</td>
+          <td>{{ u.correo }}</td>
+          <td>
+            <span [class]="u.eliminado ? 'badge badge-inactive' : 'badge badge-active'">
+              {{ u.eliminado ? 'Inactivo' : 'Activo' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn btn-sm btn-primary" (click)="editar(u)">Editar</button>
+            <button class="btn btn-sm btn-danger"
+              *ngIf="!u.eliminado" (click)="inactivar(u.usuarioLogin)">
+              Inactivar
+            </button>
+            <button class="btn btn-sm btn-success"
+              *ngIf="u.eliminado" (click)="activar(u.usuarioLogin)">
+              Activar
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="usuarios.length === 0">
+          <td colspan="5" class="empty">No hay usuarios registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

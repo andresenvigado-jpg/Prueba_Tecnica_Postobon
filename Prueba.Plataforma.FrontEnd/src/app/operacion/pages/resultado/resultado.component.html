@@ -1,0 +1,182 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Ingreso de Resultados</h2>
+  </div>
+
+  <div class="alert alert-success" *ngIf="mensaje">{{ mensaje }}</div>
+  <div class="alert alert-error"   *ngIf="error">{{ error }}</div>
+
+  <div class="layout" [class.con-detalle]="partidoSeleccionado">
+
+    <!-- ── Panel izquierdo: lista de partidos ── -->
+    <div class="panel-lista">
+      <div class="panel-header">
+        <h3>Partidos</h3>
+        <div class="filtro-estado">
+          <select [(ngModel)]="filtroEstado" (change)="cargarPartidos()"
+            [ngModelOptions]="{standalone: true}">
+            <option value="">Todos</option>
+            <option *ngFor="let e of estados" [value]="e">{{ estadoLabel(e) }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div *ngIf="cargando" class="loading">Cargando...</div>
+
+      <div class="lista-partidos" *ngIf="!cargando">
+        <div *ngFor="let p of partidos"
+          class="partido-item"
+          [class.activo]="partidoSeleccionado?.id === p.id"
+          [class.jugado]="p.estado === 'jugado'"
+          (click)="seleccionarPartido(p)">
+
+          <div class="partido-equipos">
+            <span class="equipo">{{ p.localTeamNombre }}</span>
+            <span class="marcador" *ngIf="p.estado === 'jugado'">
+              {{ p.localScore }} - {{ p.visitanteScore }}
+            </span>
+            <span class="marcador vs" *ngIf="p.estado !== 'jugado'">vs</span>
+            <span class="equipo">{{ p.visitanteTeamNombre }}</span>
+          </div>
+
+          <div class="partido-meta">
+            <span class="fecha">{{ p.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span class="badge" [ngClass]="estadoClase(p.estado)">{{ estadoLabel(p.estado) }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="partidos.length === 0" class="empty">No hay partidos</div>
+      </div>
+    </div>
+
+    <!-- ── Panel derecho: detalle del partido seleccionado ── -->
+    <div class="panel-detalle" *ngIf="partidoSeleccionado">
+
+      <div class="detalle-header">
+        <h3>
+          {{ partidoSeleccionado.localTeamNombre }}
+          <span class="vs-title">vs</span>
+          {{ partidoSeleccionado.visitanteTeamNombre }}
+        </h3>
+        <button class="btn-cerrar" (click)="deseleccionar()" title="Cerrar">✕</button>
+      </div>
+
+      <p class="detalle-meta">
+        {{ partidoSeleccionado.fecha | date:'EEEE dd/MM/yyyy HH:mm' }} ·
+        <span class="badge" [ngClass]="estadoClase(partidoSeleccionado.estado)">
+          {{ estadoLabel(partidoSeleccionado.estado) }}
+        </span>
+      </p>
+
+      <!-- Sección resultado -->
+      <div class="seccion">
+        <h4>Resultado final</h4>
+
+        <div *ngIf="!puedeRegistrarResultado()" class="aviso">
+          No se puede registrar resultado para un partido {{ estadoLabel(partidoSeleccionado.estado).toLowerCase() }}.
+        </div>
+
+        <form *ngIf="puedeRegistrarResultado()"
+          [formGroup]="formResultado" (ngSubmit)="guardarResultado()" class="form-resultado">
+
+          <div class="marcador-inputs">
+            <div class="equipo-score">
+              <label>{{ partidoSeleccionado.localTeamNombre }}</label>
+              <input type="number" formControlName="localScore" min="0" placeholder="0">
+            </div>
+            <span class="guion">-</span>
+            <div class="equipo-score">
+              <label>{{ partidoSeleccionado.visitanteTeamNombre }}</label>
+              <input type="number" formControlName="visitanteScore" min="0" placeholder="0">
+            </div>
+          </div>
+
+          <div class="error-msg"
+            *ngIf="formResultado.invalid && formResultado.touched">
+            Ingresa los goles de ambos equipos (mínimo 0)
+          </div>
+
+          <button type="submit" class="btn btn-primary"
+            [disabled]="cargando || formResultado.invalid">
+            {{ cargando ? 'Guardando...' : (partidoSeleccionado.estado === 'jugado' ? 'Actualizar resultado' : 'Registrar y marcar como Jugado') }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Sección goles -->
+      <div class="seccion">
+        <h4>Goles del partido</h4>
+
+        <div *ngIf="!puedeAgregarGoles()" class="aviso">
+          No se pueden registrar goles en un partido cancelado.
+        </div>
+
+        <form *ngIf="puedeAgregarGoles()"
+          [formGroup]="formGol" (ngSubmit)="agregarGol()" class="form-gol">
+
+          <div class="form-gol-fields">
+            <div class="form-group">
+              <label>Equipo <span class="required">*</span></label>
+              <select formControlName="equipoId">
+                <option [value]="null" disabled>Selecciona</option>
+                <option *ngFor="let e of equiposDelPartido" [value]="e.id">{{ e.nombre }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Minuto</label>
+              <input type="number" formControlName="minuto" min="1" max="120" placeholder="ej: 45">
+            </div>
+            <div class="form-group descripcion">
+              <label>Descripción</label>
+              <input type="text" formControlName="descripcion" placeholder="Autor del gol, tipo...">
+            </div>
+            <button type="submit" class="btn btn-success btn-sm agregar-btn"
+              [disabled]="formGol.invalid || cargandoGoles">
+              + Agregar
+            </button>
+          </div>
+
+        </form>
+
+        <!-- Lista de goles -->
+        <div *ngIf="cargandoGoles" class="loading">Cargando goles...</div>
+
+        <div *ngIf="!cargandoGoles">
+          <div *ngIf="goles.length === 0" class="empty-goles">Sin goles registrados</div>
+
+          <table *ngIf="goles.length > 0" class="tabla-goles">
+            <thead>
+              <tr>
+                <th>Min</th>
+                <th>Equipo</th>
+                <th>Descripción</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let g of goles">
+                <td class="col-min">{{ g.minuto ?? '—' }}'</td>
+                <td>{{ g.equipoNombre }}</td>
+                <td>{{ g.descripcion || '—' }}</td>
+                <td>
+                  <button class="btn btn-sm btn-danger" (click)="eliminarGol(g.id!)">✕</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Placeholder cuando no hay partido seleccionado -->
+    <div class="panel-placeholder" *ngIf="!partidoSeleccionado">
+      <div class="placeholder-content">
+        <span class="placeholder-icon">⚽</span>
+        <p>Selecciona un partido de la lista para ingresar el resultado y los goles</p>
+      </div>
+    </div>
+
+  </div>
+</div>

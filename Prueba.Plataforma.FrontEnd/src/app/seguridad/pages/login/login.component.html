@@ -1,0 +1,42 @@
+<div class="login-container">
+  <div class="login-card">
+
+    <h2>Iniciar Sesión</h2>
+
+    <form [formGroup]="form" (ngSubmit)="login()">
+
+      <div class="form-group">
+        <label>Usuario</label>
+        <input
+          type="text"
+          formControlName="usuario"
+          placeholder="Ingresa tu usuario"
+          [class.input-error]="form.get('usuario')?.invalid && form.get('usuario')?.touched">
+        <span class="error-msg"
+          *ngIf="form.get('usuario')?.invalid && form.get('usuario')?.touched">
+          El usuario es requerido
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input
+          type="password"
+          formControlName="pass"
+          placeholder="Ingresa tu contraseña"
+          [class.input-error]="form.get('pass')?.invalid && form.get('pass')?.touched">
+        <span class="error-msg"
+          *ngIf="form.get('pass')?.invalid && form.get('pass')?.touched">
+          La contraseña es requerida
+        </span>
+      </div>
+
+      <span class="error-msg" *ngIf="error">{{ error }}</span>
+
+      <button type="submit" [disabled]="cargando">
+        {{ cargando ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Gestión de Equipos</h2>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="nuevo()">+ Nuevo Equipo</button>
+    </div>
+  </div>
+
+  <div class="alert alert-success" *ngIf="mensaje">{{ mensaje }}</div>
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <!-- Formulario -->
+  <div class="form-card" *ngIf="mostrarFormulario">
+    <h3>{{ modoEdicion ? 'Editar Equipo' : 'Nuevo Equipo' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre <span class="required">*</span></label>
+          <input type="text" formControlName="nombre" placeholder="Nombre del equipo">
+          <span class="error-msg"
+            *ngIf="form.get('nombre')?.invalid && form.get('nombre')?.touched">
+            El nombre es requerido
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" formControlName="ciudad" placeholder="Ciudad del equipo">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>URL del Escudo</label>
+          <input type="text" formControlName="escudoUrl" placeholder="https://ejemplo.com/escudo.png">
+        </div>
+      </div>
+
+      <!-- Preview del escudo -->
+      <div class="escudo-preview" *ngIf="form.get('escudoUrl')?.value">
+        <img [src]="form.get('escudoUrl')?.value" alt="Escudo" (error)="$any($event.target).style.display='none'">
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="cargando">
+          {{ cargando ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelar()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-container">
+    <div *ngIf="cargando && !mostrarFormulario" class="loading">Cargando...</div>
+
+    <table *ngIf="!cargando">
+      <thead>
+        <tr>
+          <th>Escudo</th>
+          <th>Nombre</th>
+          <th>Ciudad</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of equipos">
+          <td class="col-escudo">
+            <img *ngIf="e.escudoUrl" [src]="e.escudoUrl" [alt]="e.nombre" class="escudo-thumb"
+              (error)="$any($event.target).style.display='none'">
+            <span *ngIf="!e.escudoUrl" class="sin-escudo">—</span>
+          </td>
+          <td>{{ e.nombre }}</td>
+          <td>{{ e.ciudad || '—' }}</td>
+          <td>
+            <span [class]="e.eliminado ? 'badge badge-inactive' : 'badge badge-active'">
+              {{ e.eliminado ? 'Inactivo' : 'Activo' }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn btn-sm btn-primary" (click)="editar(e)">Editar</button>
+            <button class="btn btn-sm btn-danger"
+              *ngIf="!e.eliminado" (click)="inactivar(e.id!)">
+              Inactivar
+            </button>
+            <button class="btn btn-sm btn-success"
+              *ngIf="e.eliminado" (click)="activar(e.id!)">
+              Activar
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="equipos.length === 0">
+          <td colspan="5" class="empty">No hay equipos registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

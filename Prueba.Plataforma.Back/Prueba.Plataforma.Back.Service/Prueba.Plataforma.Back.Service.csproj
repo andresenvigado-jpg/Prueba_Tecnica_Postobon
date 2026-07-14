@@ -1,0 +1,50 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <Compile Include="obj\Debug\net8.0\.NETCoreApp,Version=v8.0.AssemblyAttributes.cs" />
+    <Compile Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.AssemblyInfo.cs" />
+    <Compile Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.GlobalUsings.g.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="obj\project.assets.json" />
+    <Content Include="obj\Prueba.Plataforma.Back.Service.csproj.nuget.dgspec.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Prueba.Plataforma.Back.Domain\Prueba.Plataforma.Back.Domain.csproj" />
+    <ProjectReference Include="..\Prueba.Plataforma.Back.Datos\Prueba.Plataforma.Back.Datos.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="bin\Debug\net8.0\" />
+    <Folder Include="Implementaciones\Seguridad\" />
+    <Folder Include="Interfaces\Seguridad\" />
+    <Folder Include="obj\Debug\net8.0\refint\" />
+    <Folder Include="obj\Debug\net8.0\ref\" />
+    <Folder Include="Security\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.AssemblyInfoInputs.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.assets.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.csproj.AssemblyReference.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.Service.GeneratedMSBuildEditorConfig.editorconfig" />
+    <None Include="obj\project.nuget.cache" />
+    <None Include="obj\Prueba.Plataforma.Back.Service.csproj.nuget.g.props" />
+    <None Include="obj\Prueba.Plataforma.Back.Service.csproj.nuget.g.targets" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

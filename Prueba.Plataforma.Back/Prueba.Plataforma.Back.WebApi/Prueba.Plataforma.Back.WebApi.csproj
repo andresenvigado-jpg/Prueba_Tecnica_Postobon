@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="obj\Debug\net8.0\.NETCoreApp,Version=v8.0.AssemblyAttributes.cs" />
+    <Compile Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.AssemblyInfo.cs" />
+    <Compile Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.GlobalUsings.g.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="obj\Debug\net8.0\rpswa.dswa.cache.json" />
+    <Content Include="obj\Debug\net8.0\staticwebassets.removed.txt" />
+    <Content Include="obj\project.assets.json" />
+    <Content Include="obj\Prueba.Plataforma.Back.WebApi.csproj.nuget.dgspec.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="12.0.1" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.19" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Prueba.Plataforma.Back.Service\Prueba.Plataforma.Back.Service.csproj" />
+    <ProjectReference Include="..\Prueba.Plataforma.Back.Domain\Prueba.Plataforma.Back.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="bin\Debug\net8.0\" />
+    <Folder Include="Controllers\Seguridad\" />
+    <Folder Include="obj\Debug\net8.0\refint\" />
+    <Folder Include="obj\Debug\net8.0\ref\" />
+    <Folder Include="obj\Debug\net8.0\staticwebassets\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.AssemblyInfoInputs.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.assets.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.csproj.AssemblyReference.cache" />
+    <None Include="obj\Debug\net8.0\Prueba.Plataforma.Back.WebApi.GeneratedMSBuildEditorConfig.editorconfig" />
+    <None Include="obj\project.nuget.cache" />
+    <None Include="obj\Prueba.Plataforma.Back.WebApi.csproj.nuget.g.props" />
+    <None Include="obj\Prueba.Plataforma.Back.WebApi.csproj.nuget.g.targets" />
+  </ItemGroup>
+
+</Project>

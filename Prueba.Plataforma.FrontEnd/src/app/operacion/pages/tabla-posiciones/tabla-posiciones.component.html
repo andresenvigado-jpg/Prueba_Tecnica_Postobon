@@ -1,0 +1,94 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div class="header-left">
+      <h2>Tabla de Posiciones</h2>
+      <span class="ultima-actualizacion" *ngIf="ultimaActualizacion">
+        Actualizada: {{ ultimaActualizacion | date:'dd/MM/yyyy HH:mm:ss' }}
+      </span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="cargar()" [disabled]="cargando">
+        {{ cargando ? 'Cargando...' : '↻ Actualizar' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <div class="loading-wrap" *ngIf="cargando">
+    <div class="loading">Calculando clasificación...</div>
+  </div>
+
+  <div class="table-container" *ngIf="!cargando">
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-pos">Pos</th>
+          <th class="col-equipo">Equipo</th>
+          <th class="col-stat" title="Partidos Jugados">PJ</th>
+          <th class="col-stat" title="Partidos Ganados">PG</th>
+          <th class="col-stat" title="Partidos Empatados">PE</th>
+          <th class="col-stat" title="Partidos Perdidos">PP</th>
+          <th class="col-stat" title="Goles a Favor">GF</th>
+          <th class="col-stat" title="Goles en Contra">GC</th>
+          <th class="col-stat" title="Diferencia de Goles">DG</th>
+          <th class="col-pts" title="Puntos">PTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let fila of tabla" [ngClass]="posClase(fila.pos)">
+
+          <td class="col-pos">
+            <span class="pos-numero" [ngClass]="posClase(fila.pos)">{{ fila.pos }}</span>
+          </td>
+
+          <td class="col-equipo">
+            <div class="equipo-info">
+              <img *ngIf="fila.escudoUrl" [src]="fila.escudoUrl" [alt]="fila.equipo"
+                class="escudo-thumb" (error)="$any($event.target).style.display='none'">
+              <div *ngIf="!fila.escudoUrl" class="escudo-placeholder">⚽</div>
+              <span class="equipo-nombre">{{ fila.equipo }}</span>
+            </div>
+          </td>
+
+          <td class="col-stat">{{ fila.pj }}</td>
+          <td class="col-stat">{{ fila.pg }}</td>
+          <td class="col-stat">{{ fila.pe }}</td>
+          <td class="col-stat">{{ fila.pp }}</td>
+          <td class="col-stat">{{ fila.gf }}</td>
+          <td class="col-stat">{{ fila.gc }}</td>
+          <td class="col-stat dg" [class.positivo]="fila.dg > 0" [class.negativo]="fila.dg < 0">
+            {{ dgFormato(fila.dg) }}
+          </td>
+          <td class="col-pts">
+            <strong>{{ fila.pts }}</strong>
+          </td>
+
+        </tr>
+        <tr *ngIf="tabla.length === 0">
+          <td colspan="10" class="empty">
+            No hay partidos jugados aún. La tabla se calculará cuando haya resultados registrados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Leyenda criterios de desempate -->
+    <div class="leyenda">
+      <h4>Criterios de desempate (en orden)</h4>
+      <ol>
+        <li>Puntos (PTS)</li>
+        <li>Diferencia de goles (DG)</li>
+        <li>Goles a favor (GF)</li>
+        <li>
+          Head-to-head (resultado entre equipos empatados)
+          <span class="nota">— no implementado en esta versión básica</span>
+        </li>
+      </ol>
+    </div>
+
+  </div>
+
+</div>

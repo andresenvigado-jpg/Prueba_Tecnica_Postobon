@@ -1,0 +1,15 @@
+# .NET
+**/bin/
+**/obj/
+**/*.user
+**/.vs/
+**/*.suo
+**/appsettings.Development.json
+
+# Angular
+Prueba.Plataforma.FrontEnd/node_modules/
+Prueba.Plataforma.FrontEnd/dist/
+
+# OS
+.DS_Store
+Thumbs.db

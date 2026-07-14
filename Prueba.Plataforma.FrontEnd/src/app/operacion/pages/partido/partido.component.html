@@ -1,0 +1,169 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <h2>Gestión de Partidos</h2>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="nuevo()">+ Nuevo Partido</button>
+    </div>
+  </div>
+
+  <div class="alert alert-success" *ngIf="mensaje">{{ mensaje }}</div>
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <!-- Formulario -->
+  <div class="form-card" *ngIf="mostrarFormulario">
+    <h3>{{ modoEdicion ? 'Editar Partido' : 'Nuevo Partido' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha y Hora <span class="required">*</span></label>
+          <input type="datetime-local" formControlName="fecha">
+          <span class="error-msg" *ngIf="form.get('fecha')?.invalid && form.get('fecha')?.touched">
+            La fecha es requerida
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Estado <span class="required">*</span></label>
+          <select formControlName="estado">
+            <option *ngFor="let e of estados" [value]="e">{{ estadoLabel(e) }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Equipo Local <span class="required">*</span></label>
+          <select formControlName="localTeamId">
+            <option [value]="null" disabled>Selecciona un equipo</option>
+            <option *ngFor="let e of equipos" [value]="e.id">{{ e.nombre }}</option>
+          </select>
+          <span class="error-msg" *ngIf="form.get('localTeamId')?.invalid && form.get('localTeamId')?.touched">
+            El equipo local es requerido
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Equipo Visitante <span class="required">*</span></label>
+          <select formControlName="visitanteTeamId">
+            <option [value]="null" disabled>Selecciona un equipo</option>
+            <option *ngFor="let e of equipos" [value]="e.id">{{ e.nombre }}</option>
+          </select>
+          <span class="error-msg" *ngIf="form.get('visitanteTeamId')?.invalid && form.get('visitanteTeamId')?.touched">
+            El equipo visitante es requerido
+          </span>
+        </div>
+      </div>
+
+      <div class="alert alert-error mismo-equipo" *ngIf="form.errors?.['mismoEquipo']">
+        El equipo local y el visitante no pueden ser el mismo
+      </div>
+
+      <div class="form-row" *ngIf="modoEdicion">
+        <div class="form-group">
+          <label>Goles Local</label>
+          <input type="number" formControlName="localScore" min="0" placeholder="0">
+        </div>
+
+        <div class="form-group">
+          <label>Goles Visitante</label>
+          <input type="number" formControlName="visitanteScore" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"
+          [disabled]="cargando || form.errors?.['mismoEquipo']">
+          {{ cargando ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros-card">
+    <form [formGroup]="filtroForm" (ngSubmit)="cargarPartidos()" class="filtros-form">
+      <div class="form-group">
+        <label>Equipo</label>
+        <select formControlName="equipoId">
+          <option [value]="null">Todos</option>
+          <option *ngFor="let e of equipos" [value]="e.id">{{ e.nombre }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Desde</label>
+        <input type="date" formControlName="fechaDesde">
+      </div>
+      <div class="form-group">
+        <label>Hasta</label>
+        <input type="date" formControlName="fechaHasta">
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select formControlName="estado">
+          <option value="">Todos</option>
+          <option *ngFor="let e of estados" [value]="e">{{ estadoLabel(e) }}</option>
+        </select>
+      </div>
+      <div class="filtros-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="limpiarFiltros()">Limpiar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-container">
+    <div *ngIf="cargando && !mostrarFormulario" class="loading">Cargando...</div>
+
+    <table *ngIf="!cargando">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Local</th>
+          <th>Resultado</th>
+          <th>Visitante</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of partidos">
+          <td class="col-fecha">{{ p.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ p.localTeamNombre }}</td>
+          <td class="col-resultado">
+            <span *ngIf="p.estado === 'jugado'" class="resultado">
+              {{ p.localScore }} - {{ p.visitanteScore }}
+            </span>
+            <span *ngIf="p.estado !== 'jugado'" class="sin-resultado">vs</span>
+          </td>
+          <td>{{ p.visitanteTeamNombre }}</td>
+          <td>
+            <span class="badge" [ngClass]="estadoClase(p.estado)">
+              {{ estadoLabel(p.estado) }}
+            </span>
+          </td>
+          <td class="actions">
+            <button class="btn btn-sm btn-primary" (click)="editar(p)">Editar</button>
+            <button class="btn btn-sm btn-danger"
+              *ngIf="!p.eliminado" (click)="inactivar(p.id!)">
+              Inactivar
+            </button>
+            <button class="btn btn-sm btn-success"
+              *ngIf="p.eliminado" (click)="activar(p.id!)">
+              Activar
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="partidos.length === 0">
+          <td colspan="6" class="empty">No hay partidos registrados</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

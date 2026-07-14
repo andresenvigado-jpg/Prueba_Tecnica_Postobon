@@ -1,0 +1,34 @@
+<div class="app-layout" [class.menu-cerrado]="!menuAbierto">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="logo" *ngIf="menuAbierto">⚽ Plataforma</span>
+      <button class="btn-toggle" (click)="toggleMenu()" [title]="menuAbierto ? 'Contraer menú' : 'Expandir menú'">
+        {{ menuAbierto ? '◀' : '▶' }}
+      </button>
+    </div>
+
+    <nav class="nav">
+      <a *ngFor="let item of navItems"
+        [routerLink]="item.ruta"
+        routerLinkActive="activo"
+        class="nav-item"
+        [title]="item.label">
+        <span class="nav-icon">{{ item.icon }}</span>
+        <span class="nav-label" *ngIf="menuAbierto">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <button class="btn-cerrar-sesion" (click)="cerrarSesion()" title="Cerrar sesión">
+      <span class="nav-icon">🚪</span>
+      <span class="nav-label" *ngIf="menuAbierto">Cerrar Sesión</span>
+    </button>
+  </aside>
+
+  <!-- ── Contenido principal ── -->
+  <main class="main-content">
+    <router-outlet />
+  </main>
+
+</div>
